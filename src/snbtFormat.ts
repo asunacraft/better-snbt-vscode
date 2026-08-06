@@ -162,7 +162,7 @@ class Parser {
       throw new SnbtParseError(
         `Unexpected trailing content starting with '${
           trailing.value || trailing.type
-        }' after the top-level value — did you forget to wrap the file in { }?`,
+        }' after the top-level value - did you forget to wrap the file in { }?`,
         trailing.start,
         trailing.end
       );
@@ -211,6 +211,7 @@ class Parser {
       const quotedKey = keyToken.type === "STRING";
       const key = keyToken.value;
       const colon = this.peek();
+      
       if (colon.type !== "COLON") {
         throw new SnbtParseError(
           `Expected ':' after key '${key}'.`,
@@ -218,8 +219,10 @@ class Parser {
           colon.end
         );
       }
+      
       this.next();
       const value = this.parseValue();
+
       entries.push({
         key,
         quotedKey,
@@ -234,7 +237,7 @@ class Parser {
       closeBrace = this.next();
     } else {
       throw new SnbtParseError(
-        `Unterminated object — reached end of file without a closing '}'.`,
+        `Unterminated object, reached end of file without a closing '}'.`,
         openBrace.start,
         openBrace.end
       );
@@ -255,7 +258,7 @@ class Parser {
       const t = this.peek();
       if (t.type === "COLON") {
         throw new SnbtParseError(
-          `Unexpected ':' inside an array — arrays hold values, not key: value pairs.`,
+          `Unexpected ':' inside an array, arrays hold values, not key: value pairs.`,
           t.start,
           t.end
         );
@@ -276,7 +279,7 @@ class Parser {
       closeBracket = this.next();
     } else {
       throw new SnbtParseError(
-        `Unterminated array — reached end of file without a closing ']'.`,
+        `Unterminated array - reached end of file without a closing ']'.`,
         openBracket.start,
         openBracket.end
       );
@@ -298,6 +301,7 @@ const INDENT = "\t";
 function indent(level: number): string {
   return INDENT.repeat(level);
 }
+
 function printKey(key: string): string {
   return IDENT_KEY.test(key) ? key : `"${key}"`;
 }

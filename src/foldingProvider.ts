@@ -12,7 +12,7 @@ export class SnbtFoldingRangeProvider implements vscode.FoldingRangeProvider {
         stack.push({ start: token.start });
       } else if (token.type === "RBRACE" || token.type === "RBRACKET") {
         const open = stack.pop();
-        
+
         if (!open) continue;
 
         const startLine = document.positionAt(open.start).line;

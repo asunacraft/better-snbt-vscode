@@ -36,7 +36,7 @@
           }
         },
         {
-          "comment": "quoted key, double-quoted — only matches if a colon actually follows",
+          "comment": "quoted key, double-quoted - only matches if a colon actually follows",
           "match": "(\")((?:[^\"\\\\]|\\\\.)*)(\")(\\s*)(:)",
           "captures": {
             "1": { "name": "punctuation.definition.string.begin.snbt" },
