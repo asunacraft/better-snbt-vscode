@@ -1,0 +1,136 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "SNBT",
+  "scopeName": "source.snbt",
+  "patterns": [{ "include": "#value" }],
+  "repository": {
+    "value": {
+      "patterns": [
+        { "include": "#compound" },
+        { "include": "#typed-array" },
+        { "include": "#list" },
+        { "include": "#id-string" },
+        { "include": "#string-double" },
+        { "include": "#string-single" },
+        { "include": "#number" },
+        { "include": "#boolean" }
+      ]
+    },
+    "compound": {
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.dictionary.begin.snbt" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.dictionary.end.snbt" }
+      },
+      "name": "meta.structure.dictionary.snbt",
+      "patterns": [
+        {
+          "comment": "unquoted key, e.g. default_hide_dependency_lines:",
+          "match": "([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+          "captures": {
+            "1": { "name": "support.type.property-name.snbt" },
+            "2": { "name": "punctuation.separator.dictionary.key-value.snbt" }
+          }
+        },
+        {
+          "comment": "quoted key, double-quoted — only matches if a colon actually follows",
+          "match": "(\")((?:[^\"\\\\]|\\\\.)*)(\")(\\s*)(:)",
+          "captures": {
+            "1": { "name": "punctuation.definition.string.begin.snbt" },
+            "2": { "name": "support.type.property-name.snbt" },
+            "3": { "name": "punctuation.definition.string.end.snbt" },
+            "5": { "name": "punctuation.separator.dictionary.key-value.snbt" }
+          }
+        },
+        {
+          "comment": "quoted key, single-quoted",
+          "match": "(')((?:[^'\\\\]|\\\\.)*)(')(\\s*)(:)",
+          "captures": {
+            "1": { "name": "punctuation.definition.string.begin.snbt" },
+            "2": { "name": "support.type.property-name.snbt" },
+            "3": { "name": "punctuation.definition.string.end.snbt" },
+            "5": { "name": "punctuation.separator.dictionary.key-value.snbt" }
+          }
+        },
+        { "include": "#value" },
+        { "match": ",", "name": "punctuation.separator.dictionary.pair.snbt" }
+      ]
+    },
+    "typed-array": {
+      "begin": "\\[\\s*([BIL])\\s*;",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.array.begin.snbt" },
+        "1": { "name": "storage.type.snbt" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.array.end.snbt" }
+      },
+      "name": "meta.structure.array.snbt",
+      "patterns": [
+        { "include": "#number" },
+        { "match": ",", "name": "punctuation.separator.array.snbt" }
+      ]
+    },
+    "list": {
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.array.begin.snbt" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.array.end.snbt" }
+      },
+      "name": "meta.structure.array.snbt",
+      "patterns": [
+        { "include": "#value" },
+        { "match": ",", "name": "punctuation.separator.array.snbt" }
+      ]
+    },
+    "string-double": {
+      "begin": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.snbt" }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.snbt" }
+      },
+      "name": "string.quoted.double.snbt",
+      "patterns": [{ "include": "#string-escape" }]
+    },
+    "id-string": {
+      "match": "\"[0-9A-Fa-f]{16}\"",
+      "name": "constant.other.snbt.id"
+    },
+    "string-single": {
+      "begin": "'",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.snbt" }
+      },
+      "end": "'",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.snbt" }
+      },
+      "name": "string.quoted.single.snbt",
+      "patterns": [{ "include": "#string-escape" }]
+    },
+    "string-escape": {
+      "comment": "handles \\\" \\\\ \\& \\n etc.",
+      "match": "\\\\.",
+      "name": "constant.character.escape.snbt"
+    },
+    "number": {
+      "comment": "matches -8.0d, 2L, 1.25d, 50, 15",
+      "match": "(?<![\\w.])[-+]?(\\d+\\.\\d+|\\.\\d+|\\d+)([bBsSlLfFdD])?(?![\\w.])",
+      "name": "constant.numeric.snbt"
+    },
+    "boolean": {
+      "match": "(?<![\\w])(true|false)(?![\\w])",
+      "name": "constant.language.boolean.snbt"
+    }
+  }
+}

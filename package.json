@@ -1,0 +1,46 @@
+{
+  "name": "better-snbt",
+  "displayName": "Better SNBT",
+  "description": "Formatting support for SNBT (Stringified NBT) files",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "publisher": "asunacraft",
+  "categories": [
+    "Formatters"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "snbt",
+        "extensions": [
+          ".snbt"
+        ],
+        "aliases": [
+          "SNBT",
+          "snbt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "snbt",
+        "scopeName": "source.snbt",
+        "path": "./syntaxes/snbt.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.x",
+    "typescript": "^5.4.0"
+  }
+}
