@@ -1,0 +1,8 @@
+.vscode/**
+src/**
+node_modules/**
+.gitignore
+tsconfig.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+**/*.map
