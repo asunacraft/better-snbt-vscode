@@ -7,6 +7,10 @@
     "vscode": "^1.85.0"
   },
   "publisher": "asunacraft",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asunacraft/better-snbt-vscode.git"
+  },
   "categories": [
     "Formatters"
   ],
