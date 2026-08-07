@@ -12,6 +12,16 @@
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "commands": [
+      {
+        "command": "better-snbt.minify",
+        "title": "SNBT: Minify document"
+      },
+      {
+        "command": "better-snbt.sortKeys",
+        "title": "SNBT: Sort keys alphabetically"
+      }
+    ],
     "languages": [
       {
         "id": "snbt",

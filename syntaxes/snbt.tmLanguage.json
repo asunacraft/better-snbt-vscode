@@ -13,7 +13,20 @@
         { "include": "#string-double" },
         { "include": "#string-single" },
         { "include": "#number" },
-        { "include": "#boolean" }
+        { "include": "#boolean" },
+        {
+          "comment": "function call, e.g. bool(1), uuid(\"01234567-89ab-cdef-0123-456789abcdef\")",
+          "match": "(?<![\\w])(bool|uuid)\\s*(\\()",
+          "captures": {
+            "1": { "name": "entity.name.function.snbt" },
+            "2": { "name": "punctuation.definition.function.snbt" }
+          }
+        },
+        {
+          "comment": "unquoted string value, e.g. hard in difficulty: hard",
+          "match": "(?<![\\w])([a-zA-Z][a-zA-Z0-9_.+-]*)(?![\\w])",
+          "name": "string.unquoted.snbt"
+        }
       ]
     },
     "compound": {
@@ -29,7 +42,7 @@
       "patterns": [
         {
           "comment": "unquoted key, e.g. default_hide_dependency_lines:",
-          "match": "([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+          "match": "([A-Za-z_][A-Za-z0-9_.+-]*)\\s*(:)",
           "captures": {
             "1": { "name": "support.type.property-name.snbt" },
             "2": { "name": "punctuation.separator.dictionary.key-value.snbt" }
@@ -72,6 +85,12 @@
       "name": "meta.structure.array.snbt",
       "patterns": [
         { "include": "#number" },
+        { "include": "#boolean" },
+        {
+          "comment": "bare words that aren't valid numbers/booleans are illegal in a typed array",
+          "match": "(?<![\\w])([a-zA-Z][a-zA-Z0-9_.+-]*)(?![\\w])",
+          "name": "invalid.illegal.snbt"
+        },
         { "match": ",", "name": "punctuation.separator.array.snbt" }
       ]
     },
@@ -119,14 +138,61 @@
       "patterns": [{ "include": "#string-escape" }]
     },
     "string-escape": {
-      "comment": "handles \\\" \\\\ \\& \\n etc.",
-      "match": "\\\\.",
-      "name": "constant.character.escape.snbt"
+      "comment": "SNBT escapes: \\b \\f \\n \\r \\t \\' \\\" \\\\, \\xHH, \\uHHHH, \\UHHHHHHHH, \\N{name}; anything else is invalid",
+      "patterns": [
+        {
+          "match": "\\\\([bfnrst'\"\\\\])",
+          "name": "constant.character.escape.snbt"
+        },
+        {
+          "match": "\\\\x[0-9a-fA-F]{2}",
+          "name": "constant.character.escape.snbt"
+        },
+        {
+          "match": "\\\\u[0-9a-fA-F]{4}",
+          "name": "constant.character.escape.snbt"
+        },
+        {
+          "match": "\\\\U[0-9a-fA-F]{8}",
+          "name": "constant.character.escape.snbt"
+        },
+        {
+          "match": "\\\\N\\{[^\\}\\n]*\\}",
+          "name": "constant.character.escape.snbt"
+        },
+        { "match": "\\\\N", "name": "invalid.illegal.escape.snbt" },
+        { "match": "\\\\.", "name": "invalid.illegal.escape.snbt" }
+      ]
     },
     "number": {
-      "comment": "matches -8.0d, 2L, 1.25d, 50, 15",
-      "match": "(?<![\\w.])[-+]?(\\d+\\.\\d+|\\.\\d+|\\d+)([bBsSlLfFdD])?(?![\\w.])",
-      "name": "constant.numeric.snbt"
+      "comment": "hex, binary, decimal with underscores, E-notation, and signedness/type suffixes",
+      "patterns": [
+        {
+          "comment": "hexadecimal, e.g. 0xCAFE, 0xCAFE_L, -0xffub",
+          "match": "(?<![\\w])([+-]?0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*)([uUsS]?[bBsSlLiI])?(?![\\w])",
+          "name": "constant.numeric.snbt"
+        },
+        {
+          "comment": "binary, e.g. 0b1010, 0b1010b",
+          "match": "(?<![\\w])([+-]?0[bB][01](?:_?[01])*)([uUsS]?[bBsSlLiI])?(?![\\w])",
+          "name": "constant.numeric.snbt"
+        },
+        {
+          "comment": "decimals with an f/d suffix, e.g. -8.0d, 1.25f, 2f, 1e3f",
+          "match": "(?<![\\w])([+-]?(?:\\d+(?:_?\\d+)*(?:\\.\\d*(?:_?\\d*)*)?|\\.\\d+(?:_?\\d+)*)(?:[eE][+-]?\\d+(?:_?\\d+)*)?)[fFdD](?![\\w])",
+          "name": "constant.numeric.snbt"
+        },
+        {
+          "comment": "integers with a b/s/i/l suffix, optionally with signedness, e.g. 2L, 240uB, -16sb",
+          "match": "(?<![\\w])([+-]?\\d+(?:_?\\d+)*)([uUsS]?[bBsSlLiI])(?![\\w])",
+          "name": "constant.numeric.snbt"
+        },
+        {
+          "comment": "plain integers and decimals, e.g. 50, 1_000_000, 1.5e3, .5",
+          "match": "(?<![\\w])([+-]?(?:\\d+(?:_?\\d+)*(?:\\.\\d*(?:_?\\d*)*)?|\\.\\d+(?:_?\\d+)*)(?:[eE][+-]?\\d+(?:_?\\d+)*)?)(?![\\w])",
+          "name": "constant.numeric.snbt"
+        }
+      ]
     },
     "boolean": {
       "match": "(?<![\\w])(true|false)(?![\\w])",

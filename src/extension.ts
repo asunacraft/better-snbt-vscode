@@ -3,9 +3,18 @@ import * as vscode from "vscode";
 import { formatSnbt, validateSnbt } from "./snbtFormat";
 import { SnbtDocumentSymbolProvider } from "./symbolProvider";
 import { SnbtFoldingRangeProvider } from "./foldingProvider";
+import { SnbtHoverProvider } from "./hoverProvider";
+import { SnbtCodeLensProvider } from "./codeLensProvider";
+import { registerCommands } from "./commands";
+
+function formatError(err: unknown): string {
+  return `SNBT formatting failed: ${
+    err instanceof Error ? err.message : String(err)
+  }`;
+}
 
 export function activate(context: vscode.ExtensionContext) {
-  const formatterProvider =
+  context.subscriptions.push(
     vscode.languages.registerDocumentFormattingEditProvider(
       { language: "snbt" },
       {
@@ -18,11 +27,7 @@ export function activate(context: vscode.ExtensionContext) {
           try {
             formatted = formatSnbt(original);
           } catch (err) {
-            vscode.window.showErrorMessage(
-              `SNBT formatting failed: ${
-                err instanceof Error ? err.message : String(err)
-              }`
-            );
+            vscode.window.showErrorMessage(formatError(err));
             return [];
           }
 
@@ -35,9 +40,38 @@ export function activate(context: vscode.ExtensionContext) {
           return [vscode.TextEdit.replace(fullRange, formatted)];
         },
       }
-    );
+    ),
+    vscode.languages.registerDocumentRangeFormattingEditProvider(
+      { language: "snbt" },
+      {
+        provideDocumentRangeFormattingEdits(
+          document: vscode.TextDocument,
+          range: vscode.Range
+        ): vscode.TextEdit[] {
+          const selected = document.getText(range);
+          if (!selected.trim()) return [];
 
-  context.subscriptions.push(formatterProvider);
+          let formatted: string;
+          try {
+            formatted = formatSnbt(selected);
+          } catch (err) {
+            vscode.window.showErrorMessage(formatError(err));
+            return [];
+          }
+
+          const baseIndent =
+            document.lineAt(range.start.line).text.match(/^\s*/)?.[0] ?? "";
+          const reindented = formatted
+            .trimEnd()
+            .split("\n")
+            .map((line, index) => (index === 0 ? line : baseIndent + line))
+            .join("\n");
+
+          return [vscode.TextEdit.replace(range, reindented + "\n")];
+        },
+      }
+    )
+  );
 
   const diagnostics = vscode.languages.createDiagnosticCollection("snbt");
   context.subscriptions.push(diagnostics);
@@ -101,8 +135,18 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerFoldingRangeProvider(
       { language: "snbt" },
       new SnbtFoldingRangeProvider()
+    ),
+    vscode.languages.registerHoverProvider(
+      { language: "snbt" },
+      new SnbtHoverProvider()
+    ),
+    vscode.languages.registerCodeLensProvider(
+      { language: "snbt" },
+      new SnbtCodeLensProvider()
     )
   );
+
+  registerCommands(context);
 }
 
 export function deactivate() {}

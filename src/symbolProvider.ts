@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { parseSnbtSafe, SnbtValue, SnbtEntry } from "./snbtFormat";
+import { valueDetail } from "./valueInfo";
 
 function symbolKindFor(value: SnbtValue): vscode.SymbolKind {
   switch (value.kind) {
@@ -11,23 +12,16 @@ function symbolKindFor(value: SnbtValue): vscode.SymbolKind {
     case "string":
       return vscode.SymbolKind.String;
     case "literal":
-      if (value.raw === "true" || value.raw === "false")
-        return vscode.SymbolKind.Boolean;
-      if (/^[-+]?(\d+\.\d+|\.\d+|\d+)([bBsSlLfFdD])?$/.test(value.raw))
-        return vscode.SymbolKind.Number;
-      return vscode.SymbolKind.Field;
-  }
-}
-
-function detailFor(value: SnbtValue): string {
-  switch (value.kind) {
-    case "compound":
-      return `{ ${value.entries.length} }`;
-    case "list":
-    case "typedArray":
-      return `[ ${value.items.length} ]`;
-    default:
-      return value.raw;
+      switch (value.literalType) {
+        case "boolean":
+          return vscode.SymbolKind.Boolean;
+        case "number":
+          return vscode.SymbolKind.Number;
+        default:
+          return vscode.SymbolKind.Field;
+      }
+    case "func":
+      return vscode.SymbolKind.Function;
   }
 }
 
@@ -60,7 +54,7 @@ function buildEntrySymbol(
 ): vscode.DocumentSymbol {
   const symbol = new vscode.DocumentSymbol(
     entry.key,
-    detailFor(entry.value),
+    valueDetail(entry.value),
     symbolKindFor(entry.value),
     rangeFor(document, entry.keyStart, entry.value.end),
     rangeFor(document, entry.keyStart, entry.keyEnd)
